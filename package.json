@@ -1,0 +1,550 @@
+{
+  "name": "hdl-hover-zh",
+  "displayName": "HDL 中文悬停",
+  "description": "Verilog / SystemVerilog 中文提示、RTL Tree、官方 Gowin IP 配置与 GAO 实板采集、独立 IP 生成和 CST / SDC 编辑。",
+  "version": "0.13.0",
+  "publisher": "dot-hdl",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:verilog",
+    "onLanguage:systemverilog",
+    "onStartupFinished",
+    "onView:hdlHoverZh.rtlTree",
+    "onCommand:hdlHoverZh.constraints.open",
+    "onCommand:hdlHoverZh.gowin.open"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "configuration": {
+      "title": "HDL 中文悬停",
+      "properties": {
+        "hdlHoverZh.completion.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "启用本扩展的关键字、系统函数及模板补全；关闭后仍可使用中文悬停。",
+          "scope": "resource"
+        },
+        "hdlHoverZh.shortcutHints.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "输入 HDL 关键词前缀时显示行尾快捷键和可点击的状态栏提示。",
+          "scope": "resource"
+        },
+        "hdlHoverZh.shortcutHints.suggestKeyLabel": {
+          "type": "string",
+          "default": "Ctrl+Space",
+          "maxLength": 40,
+          "description": "显示在提示中的补全快捷键名称。只修改标签，不修改 VS Code 的实际按键绑定。",
+          "scope": "resource"
+        },
+        "hdlHoverZh.gowin.idePath": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "Linux 本机 gw_ide 的绝对路径。留空时依次查找安装目录的 bin、/usr/bin 与 PATH。"
+        },
+        "hdlHoverZh.gowin.shellPath": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "Linux 本机 gw_sh 的绝对路径。留空时依次查找安装目录的 bin、/usr/bin 与 PATH。"
+        },
+        "hdlHoverZh.gowin.ideScale": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 4,
+          "default": 2,
+          "scope": "application",
+          "description": "高云 IDE、IP Core Generator 和 GAO 官方窗口的 Qt 缩放倍数。"
+        },
+        "hdlHoverZh.gowin.installDir": {
+          "type": "string",
+          "default": "/opt/gowin-eda-ide",
+          "scope": "application",
+          "description": "Linux 版 Gowin IDE 安装根目录。官方工具从 bin 读取，器件和 IP 目录从 data、ipcore 读取。"
+        },
+        "hdlHoverZh.gowin.captureTimeout": {
+          "type": "integer",
+          "default": 30,
+          "minimum": 1,
+          "maximum": 3600,
+          "scope": "application",
+          "description": "官方 GAO 单次采集等待上限（秒）。到时停止，不强制触发。"
+        },
+        "hdlHoverZh.sidebar.showFiles": {
+          "type": "boolean",
+          "default": true,
+          "description": "在 HDL 侧边栏显示本地工程、约束、IP 配置、探针和波形文件。"
+        },
+        "hdlHoverZh.gao.autoVaporView": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "description": "GAO 单次采集后自动转换并打开 VaporView。"
+        },
+        "hdlHoverZh.gao.clocksMHz": {
+          "type": "object",
+          "default": {},
+          "scope": "resource",
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 2000
+          },
+          "description": "采样时钟名称到实际频率（MHz）的映射。未配置的时钟会询问频率。"
+        }
+      }
+    },
+    "views": {
+      "explorer": [
+        {
+          "id": "hdlHoverZh.rtlTree",
+          "name": "RTL Tree"
+        }
+      ],
+      "hdlHoverZh": [
+        {
+          "id": "hdlHoverZh.tools",
+          "name": "工作流与工具"
+        },
+        {
+          "id": "hdlHoverZh.files",
+          "name": "工程文件",
+          "when": "isLinux && config.hdlHoverZh.sidebar.showFiles"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "hdlHoverZh.rtl.refresh",
+        "title": "刷新层级",
+        "category": "RTL Tree",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "hdlHoverZh.rtl.selectTop",
+        "title": "选择顶层",
+        "category": "RTL Tree",
+        "icon": "$(symbol-module)"
+      },
+      {
+        "command": "hdlHoverZh.rtl.definition",
+        "title": "跳到模块定义",
+        "category": "RTL Tree"
+      },
+      {
+        "command": "hdlHoverZh.constraints.open",
+        "title": "可视化配置 CST / SDC",
+        "category": "HDL",
+        "icon": "$(settings)"
+      },
+      {
+        "command": "hdlHoverZh.gowin.build",
+        "title": "Gowin 构建与烧录工作台",
+        "category": "HDL",
+        "icon": "$(rocket)"
+      },
+      {
+        "command": "hdlHoverZh.gowin.open",
+        "title": "Gowin IP 工作台",
+        "category": "HDL"
+      },
+      {
+        "command": "hdlHoverZh.gowin.generate",
+        "title": "生成 Gowin IP（Block RAM）",
+        "category": "HDL"
+      },
+      {
+        "command": "hdlHoverZh.ip.generate",
+        "title": "生成 Verilog IP",
+        "category": "HDL",
+        "icon": "$(add)"
+      },
+      {
+        "command": "hdlHoverZh.ip.save",
+        "title": "保存 IP 源码",
+        "category": "HDL",
+        "icon": "$(save)"
+      },
+      {
+        "command": "hdlHoverZh.ip.copy",
+        "title": "复制 IP 例化模板",
+        "category": "HDL",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "hdlHoverZh.gowin.official",
+        "title": "Gowin 官方 IP 核生成器",
+        "category": "HDL",
+        "icon": "$(circuit-board)"
+      },
+      {
+        "command": "hdlHoverZh.gowin.create",
+        "title": "新建 Gowin 官方 IP 配置",
+        "category": "HDL",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "hdlHoverZh.gao.open",
+        "title": "打开 Gowin GAO 逻辑分析仪",
+        "category": "HDL",
+        "icon": "$(pulse)"
+      },
+      {
+        "command": "hdlHoverZh.gao.console",
+        "title": "GAO 实板采集控制台",
+        "category": "HDL",
+        "icon": "$(debug-alt)"
+      },
+      {
+        "command": "hdlHoverZh.gao.capture",
+        "title": "Gowin GAO 单次采集并导出",
+        "category": "HDL",
+        "icon": "$(record)"
+      },
+      {
+        "command": "hdlHoverZh.gao.create",
+        "title": "可视化配置 Gowin GAO 探针",
+        "category": "HDL",
+        "icon": "$(symbol-event)"
+      },
+      {
+        "command": "hdlHoverZh.sidebar.open",
+        "title": "打开 HDL 侧边栏",
+        "category": "HDL",
+        "icon": "$(circuit-board)"
+      },
+      {
+        "command": "hdlHoverZh.settings",
+        "title": "插件设置",
+        "category": "HDL",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "hdlHoverZh.files.refresh",
+        "title": "刷新 HDL 工程文件",
+        "category": "HDL",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "hdlHoverZh.files.openSource",
+        "title": "打开源码",
+        "category": "HDL",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "hdlHoverZh.gowin.editor",
+        "title": "内嵌高云 IP 配置与导入",
+        "category": "HDL",
+        "icon": "$(circuit-board)"
+      },
+      {
+        "command": "hdlHoverZh.gao.replay",
+        "title": "内嵌 GAO 波形回放",
+        "category": "HDL",
+        "icon": "$(graph-line)"
+      },
+      {
+        "command": "hdlHoverZh.ip.editor",
+        "title": "Apio / Verilog IP 配置",
+        "category": "HDL",
+        "icon": "$(circuit-board)"
+      },
+      {
+        "command": "hdlHoverZh.gao.vapor",
+        "title": "用 VaporView 打开 GAO 波形",
+        "category": "HDL",
+        "icon": "$(graph-line)"
+      },
+      {
+        "command": "hdlHoverZh.gao.wizard",
+        "title": "新建 GAO 探针（分步向导）",
+        "category": "HDL"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "hdlHoverZh.rtl.selectTop",
+          "when": "view == hdlHoverZh.rtlTree",
+          "group": "navigation@1"
+        },
+        {
+          "command": "hdlHoverZh.rtl.refresh",
+          "when": "view == hdlHoverZh.rtlTree",
+          "group": "navigation@2"
+        },
+        {
+          "command": "hdlHoverZh.ip.editor",
+          "when": "view == hdlHoverZh.rtlTree",
+          "group": "hdl@1"
+        },
+        {
+          "command": "hdlHoverZh.gowin.editor",
+          "when": "view == hdlHoverZh.rtlTree && isLinux",
+          "group": "hdl@2"
+        },
+        {
+          "command": "hdlHoverZh.gao.create",
+          "when": "view == hdlHoverZh.rtlTree && isLinux",
+          "group": "hdl@3"
+        },
+        {
+          "command": "hdlHoverZh.sidebar.open",
+          "when": "view == hdlHoverZh.rtlTree",
+          "group": "hdl@4"
+        },
+        {
+          "command": "hdlHoverZh.settings",
+          "when": "view == hdlHoverZh.tools",
+          "group": "navigation@1"
+        },
+        {
+          "command": "hdlHoverZh.files.refresh",
+          "when": "view == hdlHoverZh.files",
+          "group": "navigation@1"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "hdlHoverZh.rtl.definition",
+          "when": "view == hdlHoverZh.rtlTree && viewItem == hdlRtlWithDefinition",
+          "group": "navigation"
+        },
+        {
+          "command": "hdlHoverZh.gao.console",
+          "when": "view == hdlHoverZh.files && isLinux && (viewItem == hdlFile.rao || viewItem == hdlFile.gao)",
+          "group": "inline@1"
+        },
+        {
+          "command": "hdlHoverZh.gao.open",
+          "when": "view == hdlHoverZh.files && isLinux && (viewItem == hdlFile.rao || viewItem == hdlFile.gao)",
+          "group": "inline@2"
+        },
+        {
+          "command": "hdlHoverZh.gao.vapor",
+          "when": "view == hdlHoverZh.files && viewItem == hdlFile.gwd",
+          "group": "inline@1"
+        },
+        {
+          "command": "hdlHoverZh.files.openSource",
+          "when": "view == hdlHoverZh.files && (viewItem == hdlFile.constraint || viewItem == hdlFile.rao || viewItem == hdlFile.gprj || viewItem == hdlFile.ipc || viewItem == hdlFile.hdlip)",
+          "group": "inline@9"
+        },
+        {
+          "command": "hdlHoverZh.gowin.official",
+          "when": "view == hdlHoverZh.files && isLinux && viewItem == hdlFile.gprj",
+          "group": "inline@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "hdlHoverZh.rtl.definition",
+          "when": "false"
+        },
+        {
+          "command": "hdlHoverZh.files.openSource",
+          "when": "false"
+        },
+        {
+          "command": "hdlHoverZh.ip.save",
+          "when": "resourceScheme == hdl-gowin"
+        },
+        {
+          "command": "hdlHoverZh.ip.copy",
+          "when": "resourceScheme == hdl-gowin"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "hdlHoverZh.constraints.open",
+          "when": "resourceExtname =~ /^\\.(cst|sdc)$/i",
+          "group": "navigation@30"
+        },
+        {
+          "command": "hdlHoverZh.gao.create",
+          "when": "resourceScheme == file && (resourceExtname =~ /^\\.rao$/i || (isLinux && resourceExtname =~ /^\\.(v|sv)$/i))",
+          "group": "navigation@31"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "hdlHoverZh.constraints.open",
+          "when": "resourceExtname =~ /^\\.(cst|sdc)$/i",
+          "group": "navigation@21"
+        },
+        {
+          "command": "hdlHoverZh.gao.create",
+          "when": "resourceScheme == file && resourceExtname =~ /^\\.rao$/i",
+          "group": "navigation@21"
+        },
+        {
+          "command": "hdlHoverZh.gao.replay",
+          "when": "resourceScheme == file && resourceExtname =~ /^\\.gwd$/i",
+          "group": "navigation@21"
+        },
+        {
+          "command": "hdlHoverZh.gowin.build",
+          "when": "isLinux && resourceScheme == file && resourceExtname =~ /^\\.gprj$/i",
+          "group": "navigation@20"
+        },
+        {
+          "command": "hdlHoverZh.gowin.editor",
+          "when": "isLinux && resourceScheme == file && (resourceExtname =~ /^\\.gprj$/i || resourceFilename =~ /\\.hdlip\\.json$/i)",
+          "group": "navigation@21"
+        },
+        {
+          "command": "hdlHoverZh.ip.editor",
+          "when": "resourceScheme == file && resourceFilename == apio.ini",
+          "group": "navigation@21"
+        },
+        {
+          "command": "hdlHoverZh.gao.vapor",
+          "when": "resourceScheme == file && (resourceExtname =~ /^\\.gwd$/i || resourceFilename =~ /^(capture|count)(_core[0-9]+)?\\.(csv|vcd)$/i)",
+          "group": "navigation@22"
+        },
+        {
+          "submenu": "hdlHoverZh.gowin.menu",
+          "when": "resourceScheme == file && (explorerResourceIsFolder || resourceFilename == apio.ini || resourceExtname =~ /^\\.(v|sv|gprj|ipc|gao|rao|gwd)$/i)",
+          "group": "navigation@25"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "hdlHoverZh.ip.save",
+          "when": "resourceScheme == hdl-gowin",
+          "group": "navigation@1"
+        },
+        {
+          "command": "hdlHoverZh.ip.copy",
+          "when": "resourceScheme == hdl-gowin",
+          "group": "navigation@2"
+        },
+        {
+          "command": "hdlHoverZh.constraints.open",
+          "when": "resourceExtname =~ /^\\.(cst|sdc)$/i",
+          "group": "navigation@20"
+        },
+        {
+          "command": "hdlHoverZh.gao.create",
+          "when": "resourceScheme == file && resourceExtname =~ /^\\.rao$/i",
+          "group": "navigation@21"
+        },
+        {
+          "command": "hdlHoverZh.gao.capture",
+          "when": "resourceScheme == file && isLinux && resourceExtname =~ /^\\.(gao|rao)$/i",
+          "group": "navigation@22"
+        },
+        {
+          "command": "hdlHoverZh.gao.open",
+          "when": "resourceScheme == file && isLinux && resourceExtname =~ /^\\.(gao|rao|gwd)$/i",
+          "group": "navigation@23"
+        },
+        {
+          "command": "hdlHoverZh.gowin.official",
+          "when": "resourceScheme == file && isLinux && resourceExtname =~ /^\\.(ipc|gprj)$/i",
+          "group": "navigation@23"
+        }
+      ],
+      "hdlHoverZh.gowin.menu": [
+        {
+          "command": "hdlHoverZh.ip.editor",
+          "when": "explorerResourceIsFolder || resourceFilename == apio.ini || resourceExtname =~ /^\\.(v|sv)$/i",
+          "group": "1_ip@1"
+        },
+        {
+          "command": "hdlHoverZh.gowin.editor",
+          "when": "isLinux && (explorerResourceIsFolder || resourceExtname =~ /^\\.(v|sv|gprj|ipc)$/i)",
+          "group": "1_ip@2"
+        },
+        {
+          "command": "hdlHoverZh.ip.generate",
+          "when": "explorerResourceIsFolder || resourceExtname =~ /^\\.(gprj|v|sv)$/i",
+          "group": "1_ip@3"
+        },
+        {
+          "command": "hdlHoverZh.gowin.build",
+          "when": "isLinux",
+          "group": "2_official@0"
+        },
+        {
+          "command": "hdlHoverZh.gowin.official",
+          "when": "isLinux",
+          "group": "2_official@1"
+        },
+        {
+          "command": "hdlHoverZh.gowin.create",
+          "when": "isLinux",
+          "group": "2_official@2"
+        },
+        {
+          "command": "hdlHoverZh.gowin.generate",
+          "when": "isLinux",
+          "group": "2_official@3"
+        },
+        {
+          "command": "hdlHoverZh.gowin.open",
+          "when": "isLinux",
+          "group": "2_official@4"
+        },
+        {
+          "command": "hdlHoverZh.gao.create",
+          "when": "resourceExtname =~ /^\\.(v|sv|rao)$/i",
+          "group": "3_gao@1"
+        },
+        {
+          "command": "hdlHoverZh.gao.console",
+          "when": "isLinux && resourceExtname =~ /^\\.(gao|rao)$/i",
+          "group": "3_gao@2"
+        },
+        {
+          "command": "hdlHoverZh.gao.capture",
+          "when": "isLinux && resourceExtname =~ /^\\.(gao|rao)$/i",
+          "group": "3_gao@3"
+        },
+        {
+          "command": "hdlHoverZh.gao.open",
+          "when": "isLinux && resourceExtname =~ /^\\.(gao|rao|gwd)$/i",
+          "group": "3_gao@4"
+        }
+      ]
+    },
+    "submenus": [
+      {
+        "id": "hdlHoverZh.gowin.menu",
+        "label": "HDL / Gowin 工具",
+        "icon": "$(circuit-board)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "hdlHoverZh",
+          "title": "HDL",
+          "icon": "web/chip.svg"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "hdlHoverZh.files",
+        "contents": "没有找到本地 Gowin 工程、IP、约束或波形文件。\n[打开文件夹](command:vscode.openFolder)"
+      }
+    ]
+  }
+}

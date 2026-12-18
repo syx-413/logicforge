@@ -1,0 +1,98 @@
+.tool-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.tool-strip:empty {
+  display: none;
+}
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.quick-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 5px;
+  padding: 14px 16px;
+  border-radius: var(--radius-card);
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  text-align: left;
+  white-space: normal;
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.1s ease;
+}
+
+.quick-card:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+}
+
+.quick-card strong {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.quick-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.gowin-main {
+  margin-top: 4px;
+}
+
+.pick-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.pick-row input {
+  flex: 1 1 auto;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.tcl-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tcl-card pre.code {
+  min-height: 220px;
+  max-height: 55vh;
+}
+
+#ipcNote {
+  margin-bottom: 14px;
+}
+
+@media (max-width: 960px) {
+  .quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .quick-grid {
+    grid-template-columns: 1fr;
+  }
+}

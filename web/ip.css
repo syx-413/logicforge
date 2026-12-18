@@ -1,0 +1,170 @@
+.ip-main {
+  margin-top: 16px;
+}
+
+.stack-sm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.kind-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.kind-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  text-align: left;
+  background: var(--input-bg);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  white-space: normal;
+}
+
+.kind-card:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--input-bg));
+}
+
+.kind-card.active {
+  background: color-mix(in srgb, var(--accent) 16%, var(--card));
+  border-color: var(--accent);
+  color: var(--fg);
+}
+
+.kind-card .kind-code {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+}
+
+.kind-card .kind-label {
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.diagram-box {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  padding: 12px;
+  overflow-x: auto;
+}
+
+.symbol-svg {
+  display: block;
+  width: 100%;
+  min-width: 440px;
+  height: auto;
+}
+
+.sym-body {
+  fill: var(--card);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.sym-header {
+  fill: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.sym-title {
+  fill: var(--accent);
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.sym-mod {
+  fill: var(--fg);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sym-sub {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+.sym-wire {
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+
+.sym-wire.clk {
+  stroke: var(--orange);
+}
+
+.sym-wire.rst {
+  stroke: var(--purple);
+}
+
+.sym-wire.out {
+  stroke: var(--ok);
+}
+
+.sym-arrow {
+  fill: var(--accent);
+}
+
+.sym-arrow.clk {
+  fill: var(--orange);
+}
+
+.sym-arrow.rst {
+  fill: var(--purple);
+}
+
+.sym-arrow.out {
+  fill: var(--ok);
+}
+
+.sym-pin-name {
+  fill: var(--fg);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.sym-pin-width {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+.summary-line {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  text-align: center;
+}
+
+#status {
+  margin-bottom: 0;
+}
+
+@media (max-width: 520px) {
+  .kind-grid {
+    grid-template-columns: 1fr;
+  }
+}

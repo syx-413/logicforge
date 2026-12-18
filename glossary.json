@@ -1,0 +1,176 @@
+{
+  "$clog2": {
+    "description": "向上取整的以 2 为底的对数，常用来算计数器位宽。434 个状态（0～433）需要 9 位。若状态数是 1，这个函数返回 0，声明向量时要保证宽度至少为 1。",
+    "example": "localparam integer DIV_W = $clog2(434); // 9"
+  },
+  "always": {
+    "description": "仿真开始后反复执行的过程块；事件控制决定何时执行。`always @(posedge clk)` 表示每个上升沿更新。",
+    "example": "always @(posedge clk) count <= count + 1'b1;"
+  },
+  "localparam": {
+    "description": "模块内部的常量，不能像 `parameter` 一样被实例覆盖。适合存从其他参数算出来的值。",
+    "example": "localparam integer DIV_W = $clog2(CLKS_PER_BIT);"
+  },
+  "parameter": {
+    "description": "可以在模块例化时覆盖的常量。RTL 的默认值可给硬件用，testbench 可以覆盖成较小的数。",
+    "example": "parameter integer CLKS_PER_BIT = 434;"
+  },
+  "module": {
+    "description": "定义一个硬件模块以及它的端口。模块里声明的逻辑可被其他模块例化使用。",
+    "example": "module inv(input wire a, output wire y);\n  assign y = ~a;\nendmodule"
+  },
+  "endmodule": {
+    "description": "结束一个模块声明，与 `module` 配对。"
+  },
+  "input": {
+    "description": "声明模块的输入端口。端口信号由模块外部提供。",
+    "example": "input wire sys_clk"
+  },
+  "output": {
+    "description": "声明模块的输出端口。用 `assign` 驱动时常写 `output wire`。",
+    "example": "output wire tx"
+  },
+  "inout": {
+    "description": "声明双向端口，常用于带高阻态的物理引脚。"
+  },
+  "wire": {
+    "description": "表示由其他逻辑驱动的连线，不负责记住上一拍的值。",
+    "example": "wire tx;\nassign tx = frame[0];"
+  },
+  "reg": {
+    "description": "Verilog 中可在过程块中赋值的变量。是否综合成触发器取决于赋值所在的逻辑，不是看到 `reg` 就一定有寄存器。",
+    "example": "reg [8:0] cnt;"
+  },
+  "logic": {
+    "description": "SystemVerilog 的四态数据类型（0、1、X、Z）。声明成 `logic` 不等于一定生成触发器。",
+    "example": "logic [7:0] data;"
+  },
+  "integer": {
+    "description": "传统 Verilog 的 32 位有符号四态整数类型。常用来定义计数上限或循环变量。",
+    "example": "parameter integer CLK_HZ = 50_000_000;"
+  },
+  "assign": {
+    "description": "连续赋值。右侧信号变化，左侧由该表达式驱动，不用等时钟。",
+    "example": "assign tx = frame[0];"
+  },
+  "posedge": {
+    "description": "检测信号的上升沿。FPGA 里常用它描述触发器的采样时刻。",
+    "example": "always @(posedge sys_clk) cnt <= cnt + 1'b1;"
+  },
+  "negedge": {
+    "description": "检测信号的下降沿。常见例子是低有效异步复位；`if (!rst_n)` 才描述复位电平为低。",
+    "example": "always @(posedge sys_clk or negedge rst_n) begin\n  if (!rst_n) cnt <= 0;\n  else cnt <= cnt + 1'b1;\nend"
+  },
+  "always_comb": {
+    "description": "SystemVerilog 的组合逻辑过程块，会自动推断敏感信号。后面不要再写 `@(*)`；每条分支都应给输出赋值。",
+    "example": "always_comb begin\n  y = a & b;\nend"
+  },
+  "always_ff": {
+    "description": "SystemVerilog 的时序过程块，常用来表达触发器。触发器状态通常用非阻塞赋值 `<=` 更新。",
+    "example": "always_ff @(posedge clk) q <= d;"
+  },
+  "always_latch": {
+    "description": "SystemVerilog 中用于表达电平敏感锁存器的过程块。如果你并不想要锁存器，请检查组合逻辑的分支是否都赋值。"
+  },
+  "begin": {
+    "description": "开始一个顺序块，把多条过程语句组合在一起。与 `end` 配对。"
+  },
+  "end": {
+    "description": "结束一个 `begin` 块。"
+  },
+  "if": {
+    "description": "条件成立才执行对应分支。组合逻辑中，检查有没有遗漏输出赋值的分支。",
+    "example": "if (!rst_n) cnt <= 0;\nelse cnt <= cnt + 1'b1;"
+  },
+  "else": {
+    "description": "前面的 `if` 条件不成立时执行的分支。"
+  },
+  "case": {
+    "description": "按表达式的值选择分支。组合逻辑里通常给输出提供默认值，避免意外锁存。",
+    "example": "case (state)\n  0: tx = 1'b0;\n  default: tx = 1'b1;\nendcase"
+  },
+  "endcase": {
+    "description": "结束 `case` 选择块。"
+  },
+  "default": {
+    "description": "在 `case` 中表示其他分支都未匹配时执行的分支。"
+  },
+  "initial": {
+    "description": "每个 `initial` 块在仿真开始时运行一次。testbench 常用它初始化信号；能否综合为硬件上电初值取决于器件和工具。",
+    "example": "initial begin\n  rst_n = 0;\n  #100 rst_n = 1;\nend"
+  },
+  "repeat": {
+    "description": "把一条过程语句重复指定的次数；在 testbench 中常用来等待若干拍。",
+    "example": "repeat (2) @(posedge sys_clk);"
+  },
+  "for": {
+    "description": "按初始化、条件、步进重复执行。能否综合取决于所在语境和综合器能否确定循环范围。",
+    "example": "for (i = 0; i < 8; i = i + 1) begin\n  copy[i] = data[i];\nend"
+  },
+  "generate": {
+    "description": "按常量条件或次数在展开阶段生成硬件结构，不是 FPGA 运行时的循环。"
+  },
+  "genvar": {
+    "description": "生成循环的索引，只在展开阶段使用，不会变成运行中的硬件计数器。"
+  },
+  "endgenerate": {
+    "description": "结束 `generate` 区域。"
+  },
+  "function": {
+    "description": "定义可以返回值的函数；函数不能像 task 那样等待若干个时钟再返回。"
+  },
+  "endfunction": {
+    "description": "结束函数声明。"
+  },
+  "task": {
+    "description": "定义可复用的过程。testbench 的 task 可以包含延时或等待边沿。"
+  },
+  "endtask": {
+    "description": "结束任务声明。"
+  },
+  "typedef": {
+    "description": "为已经存在的数据类型起一个新名字。",
+    "example": "typedef logic [7:0] byte_data_t;"
+  },
+  "enum": {
+    "description": "SystemVerilog 的枚举类型。状态机可以用 `IDLE`、`SEND` 等名字代替数字。",
+    "example": "typedef enum logic {IDLE, SEND} state_t;"
+  },
+  "$display": {
+    "description": "仿真时向终端打印一行，并自动换行。`%b` 显示二进制，`%0d` 显示十进制。",
+    "example": "$display(\"count=%0d tx=%b\", cnt, tx);"
+  },
+  "$finish": {
+    "description": "正常结束仿真。若还有 `always #10` 在产生时钟，不调用它，仿真通常不会自行结束。",
+    "example": "$finish;"
+  },
+  "$fatal": {
+    "description": "报告致命仿真错误并结束；适合让自检 testbench 的失败反映到退出状态。",
+    "example": "if (tx !== 1'b1) $fatal(1, \"TX should be idle high\");"
+  },
+  "$dumpfile": {
+    "description": "指定波形输出文件名。直接跑 Icarus 时可用；Apio 会管理输出路径，所以在 Apio testbench 中不要写这一行。",
+    "example": "$dumpfile(\"wave.vcd\"); // 直接运行 Icarus 时"
+  },
+  "$dumpvars": {
+    "description": "指定要记录的波形。第一个参数为 0 时，记录指定层次及它下面的所有层次。",
+    "example": "$dumpvars(0, uart_tx_tb);"
+  },
+  "$time": {
+    "description": "读取当前仿真时间。常配合 `$display` 和 `%t` 使用；显示格式可由 `$timeformat` 控制。",
+    "example": "$display(\"time=%0t\", $time);"
+  },
+  "$bits": {
+    "description": "返回数据类型或表达式的位数。",
+    "example": "localparam integer WIDTH = $bits(data);"
+  },
+  "$signed": {
+    "description": "把表达式解释为有符号值，不改变原有位宽或比特。"
+  },
+  "$unsigned": {
+    "description": "把表达式解释为无符号值，不改变原有位宽或比特。"
+  },
+  "$urandom": {
+    "description": "SystemVerilog 无符号 32 位伪随机数函数，常用于仿真测试。"
+  }
+}

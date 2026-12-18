@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src @source; script-src 'nonce-@nonce';">
+  <link rel="stylesheet" href="@base">
+  <link rel="stylesheet" href="@css">
+  <title>GAO 实板采集控制台</title>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar-title">
+        <div class="eyebrow-row">
+          <span class="eyebrow">GAO · CAPTURE CONSOLE</span>
+          <span class="pill pill-mono" id="usbPill">检测下载器…</span>
+          <button type="button" id="checkUsb" class="ghost sm">刷新 USB</button>
+        </div>
+        <h1>GAO 实板采集控制台</h1>
+        <p class="sub">完整封装 SUG114 第 5 章 gao_sh 命令行能力：强制触发超时、连续自动采集、多格式导出与一键回放。</p>
+      </div>
+      <div class="actions">
+        <button type="button" id="stop" class="danger" disabled>停止采集</button>
+        <button type="button" id="start" class="primary" disabled>开始采集</button>
+      </div>
+    </header>
+
+    <div id="status" class="status-banner" role="status" aria-live="polite"></div>
+
+    <section class="card fs-strip" id="fsStrip" hidden>
+      <div class="fs-strip-left">
+        <span class="pill" id="fsBadge">检查 .fs</span>
+        <div class="fs-strip-text">
+          <strong id="fsTitle"></strong>
+          <span class="hint" id="fsDetail"></span>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" id="buildFsBtn" class="ghost sm">重新构建 .fs</button>
+        <button type="button" id="downloadSramBtn" class="primary sm">下载 .fs 到 SRAM</button>
+        <button type="button" id="openBuildBtn" class="ghost sm">构建工作台</button>
+      </div>
+    </section>
+
+    <main class="split-wide-left console-main">
+      <section class="card stack-inner">
+        <div class="card-head">
+          <h2>采集配置</h2>
+          <span class="pill pill-mono">gao_sh</span>
+        </div>
+
+        <div class="field">
+          <label for="file">GAO 配置文件 (.rao / .gao)</label>
+          <div class="pick-row">
+            <input id="file" type="text" readonly placeholder="请选择与板上码流匹配的 .rao 或 .gao 文件">
+            <button type="button" id="pickFile" class="ghost sm">浏览…</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="device">目标器件（自动匹配同目录 .gprj）</label>
+          <select id="device"></select>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label>JTAG 下载器类型（-cable）</label>
+            <div id="cablePills" class="seg-group" role="group" aria-label="下载器类型"></div>
+          </div>
+          <div class="field">
+            <label for="location"><span>下载器位置（-location，可留空）</span></label>
+            <input id="location" type="text" inputmode="numeric" spellcheck="false" placeholder="默认首个扫描到的下载器，如 273">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>采集模式</label>
+          <div class="seg-group" id="modePills" role="group" aria-label="采集模式">
+            <button type="button" class="seg-btn active" data-mode="single">单次触发采集</button>
+            <button type="button" class="seg-btn" data-mode="auto">连续自动采集 (-auto_run)</button>
+          </div>
+        </div>
+
+        <div class="mode-box" id="singleBox">
+          <div class="field-grid">
+            <div class="field">
+              <label for="stopTimeout">等待停止超时 -stop_timeout（秒）</label>
+              <input id="stopTimeout" type="number" min="0.1" max="3600" step="1" value="30">
+            </div>
+            <div class="field">
+              <label for="forceTimeout">强制触发超时 -force_trigger_timeout（秒）</label>
+              <input id="forceTimeout" type="number" min="0.1" max="3600" step="1" value="10" disabled>
+            </div>
+          </div>
+          <label class="check-row"><input type="checkbox" id="useForce"> 超时未触发时自动发送强制触发（避免空手而归，不适用于 Lite GAO）</label>
+        </div>
+
+        <div class="mode-box" id="autoBox" hidden>
+          <div class="field-grid">
+            <div class="field">
+              <label for="autoCount">连续循环采集次数 -auto_run</label>
+              <input id="autoCount" type="number" min="1" max="999" step="1" value="3">
+            </div>
+            <div class="field">
+              <label for="autoStopTimeout">单次超时上限 -stop_timeout（秒）</label>
+              <input id="autoStopTimeout" type="number" min="0.1" max="3600" step="1" value="30">
+            </div>
+          </div>
+          <p class="hint">将依次导出带 <code>_autonum1</code>、<code>_autonum2</code>… 后缀的波形文件（与 -force_trigger_timeout 互斥）。</p>
+        </div>
+
+        <div class="field">
+          <label>导出文件格式（-out，可多选）</label>
+          <div id="formatPills" class="seg-group" role="group" aria-label="导出格式"></div>
+        </div>
+
+        <div class="field">
+          <label for="outDir">输出目录</label>
+          <div class="pick-row">
+            <input id="outDir" type="text" readonly placeholder="请选择保存波形与报告的本地目录">
+            <button type="button" id="pickOutDir" class="ghost sm">浏览…</button>
+          </div>
+          <label class="check-row"><input type="checkbox" id="overwrite"> 直接写入该目录并覆盖同名旧文件（-overwrite）；取消勾选则每次新建时间戳子目录</label>
+        </div>
+      </section>
+
+      <div class="stack">
+        <section class="card">
+          <div class="card-head">
+            <h2>命令预览</h2>
+            <button type="button" id="copyCmd" class="sm" disabled>复制命令</button>
+          </div>
+          <pre id="cmdPreview" class="code cmd-code"></pre>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>采集结果</h2>
+            <button type="button" id="revealDir" class="ghost sm" hidden>打开输出目录</button>
+          </div>
+          <div id="results" class="results-list">
+            <p class="hint">采集完成后，所有导出的波形与数据文件会显示在这里，支持一键内嵌回放或 VaporView 打开。</p>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>实时日志</h2>
+            <button type="button" id="clearLog" class="ghost sm">清空</button>
+          </div>
+          <pre id="log" class="code log-code"></pre>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script nonce="@nonce" src="@js"></script>
+</body>
+</html>

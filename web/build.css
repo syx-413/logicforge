@@ -1,0 +1,129 @@
+.fs-banner {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fs-banner-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.fs-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.fs-banner-text strong {
+  font-family: var(--mono);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.build-main {
+  margin-top: 16px;
+}
+
+.stack-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stack-inner .field {
+  margin-bottom: 0;
+}
+
+.pick-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.pick-row input {
+  flex: 1 1 auto;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 290px;
+  overflow: auto;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.file-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: var(--card);
+  border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+}
+
+.file-row.disabled {
+  opacity: 0.55;
+}
+
+.file-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.file-left input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.file-path-btn {
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.file-path-btn:hover {
+  background: transparent;
+  color: var(--accent);
+}
+
+.preview-sm {
+  margin-top: 6px;
+  min-height: 46px;
+  max-height: 110px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.log-code {
+  min-height: 240px;
+  max-height: 420px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

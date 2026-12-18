@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src @source; script-src 'nonce-@nonce';">
+  <link rel="stylesheet" href="@base">
+  <link rel="stylesheet" href="@css">
+  <title>IP 核配置</title>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar-title">
+        <div class="eyebrow-row">
+          <span class="eyebrow" id="brand">GOWIN · IP</span>
+          <span class="pill pill-mono" id="device"></span>
+        </div>
+        <h1>IP 核可视化配置</h1>
+        <p class="sub" id="subtitle">选择类型与参数，实时查看硬件端口图和 Verilog 例化模板。</p>
+      </div>
+      <div class="actions">
+        <button type="button" id="save" class="ghost">生成到目录</button>
+        <button type="button" id="import" class="primary">生成并导入 .gprj</button>
+      </div>
+    </header>
+
+    <div id="status" class="status-banner" role="status" aria-live="polite"></div>
+
+    <main class="split ip-main">
+      <section class="card">
+        <div class="card-head">
+          <h2>参数设置</h2>
+          <span class="pill pill-accent pill-mono" id="kindBadge">IP</span>
+        </div>
+
+        <div class="field">
+          <label for="kind">IP 类型</label>
+          <div id="kindPills" class="kind-grid" role="radiogroup" aria-label="选择 IP 类型"></div>
+          <select id="kind" class="sr-only" aria-label="IP 类型"></select>
+        </div>
+
+        <div class="field">
+          <label for="name"><span>模块名</span><span class="mono">Verilog 标识符</span></label>
+          <input id="name" type="text" maxlength="63" spellcheck="false" autocomplete="off" placeholder="例如 ip_sp">
+        </div>
+
+        <div id="memory" class="stack-sm">
+          <div class="field">
+            <label><span>数据位宽</span><span class="mono" id="widthVal">8 bit</span></label>
+            <div id="widthPills" class="seg-group" role="group" aria-label="数据位宽"></div>
+            <select id="width" hidden></select>
+          </div>
+
+          <div class="field">
+            <label><span>存储深度（字）</span><span class="mono" id="depthVal">512 字</span></label>
+            <div id="depthPills" class="seg-group" role="group" aria-label="存储深度"></div>
+            <select id="depth" hidden></select>
+          </div>
+
+          <div id="rom" class="field" hidden>
+            <label for="hex"><span>初始化数据 · HEX</span><span class="pill pill-mono" id="romCount">0 字</span></label>
+            <textarea id="hex" rows="5" spellcheck="false" placeholder="00 01 FF 2A（空格分隔，未填写地址自动补零）"></textarea>
+          </div>
+        </div>
+
+        <div id="clock" class="field" hidden>
+          <label><span>输出频率</span><span class="mono" id="mhzVal">100 MHz</span></label>
+          <div id="mhzPills" class="seg-group" role="group" aria-label="输出频率"></div>
+          <select id="mhz" hidden></select>
+          <p class="hint">固定 50 MHz 参考输入，内部反馈分频。</p>
+        </div>
+
+        <div class="callout" id="hint"></div>
+      </section>
+
+      <div class="stack">
+        <section class="card">
+          <div class="card-head">
+            <h2>硬件符号与端口</h2>
+            <div class="pill-row" id="specPills"></div>
+          </div>
+          <div class="diagram-box">
+            <svg id="diagramSvg" class="symbol-svg" viewBox="0 0 640 280" role="img" aria-label="IP 端口符号图"></svg>
+          </div>
+          <p class="summary-line" id="summary"></p>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>Verilog 例化模板</h2>
+            <button type="button" id="copy" class="sm">复制模板</button>
+          </div>
+          <pre id="code" class="code"></pre>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script nonce="@nonce" src="@js"></script>
+</body>
+</html>

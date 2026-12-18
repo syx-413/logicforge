@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src @source; script-src 'nonce-@nonce';">
+  <link rel="stylesheet" href="@base">
+  <link rel="stylesheet" href="@css">
+  <title>GAO 波形回放</title>
+</head>
+<body>
+  <div class="page wave-page">
+    <header class="topbar">
+      <div class="topbar-title">
+        <div class="eyebrow-row">
+          <span class="eyebrow">GAO · WAVEFORM</span>
+          <span class="pill pill-mono" id="metaBadge">加载中…</span>
+        </div>
+        <h1 id="title">GAO 波形回放</h1>
+        <p class="sub" id="subtitle"></p>
+      </div>
+      <div class="actions">
+        <select id="window" class="window-select" aria-label="选择采样窗口"></select>
+        <button type="button" id="exportCsv" class="ghost sm">导出 CSV</button>
+        <button type="button" id="exportPrn" class="ghost sm" title="Tab 分隔，适合直接导入 MATLAB / Python">导出 PRN</button>
+        <button type="button" id="vapor" class="primary sm" hidden>VaporView 打开</button>
+      </div>
+    </header>
+
+    <section class="card wave-toolbar">
+      <div class="toolbar-row">
+        <div class="search-wrap">
+          <input id="filter" type="search" placeholder="搜索信号或总线…" aria-label="搜索信号或总线">
+        </div>
+        <div class="actions">
+          <div class="seg-group" id="radixGroup" role="group" aria-label="总线数值格式">
+            <button type="button" class="seg-btn active" data-radix="hex">HEX</button>
+            <button type="button" class="seg-btn" data-radix="udec" title="无符号十进制">UDEC</button>
+            <button type="button" class="seg-btn" data-radix="sdec" title="有符号十进制（补码）">SDEC</button>
+            <button type="button" class="seg-btn" data-radix="bin">BIN</button>
+            <button type="button" class="seg-btn" data-radix="oct">OCT</button>
+            <button type="button" class="seg-btn" data-radix="ascii" title="按每 8 bit 解析为 ASCII 字符">ASCII</button>
+          </div>
+          <button type="button" id="toggleBuses" class="ghost sm" hidden>展开总线</button>
+        </div>
+        <div class="actions">
+          <button type="button" id="prevEdge" class="ghost sm" title="选中信号的上一个跳变沿 ([)">⏮ 上一跳变</button>
+          <button type="button" id="nextEdge" class="ghost sm" title="选中信号的下一个跳变沿 (])">下一跳变 ⏭</button>
+          <button type="button" id="minus" class="sm" title="缩小 (-)">−</button>
+          <button type="button" id="plus" class="sm" title="放大 (+)">+</button>
+          <button type="button" id="fit" class="ghost sm" title="适应全窗 (F)">全窗</button>
+          <button type="button" id="trigger" class="primary sm" title="回到触发点 (T)">触发点</button>
+        </div>
+      </div>
+
+      <div class="stat-strip">
+        <span class="pill pill-accent pill-mono" id="statA">A: 0</span>
+        <span class="pill pill-mono" id="statDeltaT">ΔT: 0</span>
+        <span class="pill pill-mono pill-b" id="statB" hidden></span>
+        <button type="button" id="clearB" class="ghost sm" hidden>清除 B</button>
+        <span class="pill pill-mono" id="statFocus" hidden></span>
+        <span class="pill pill-mono" id="statWin">窗口 0 – 0</span>
+        <span class="hint tip">滚轮缩放 · 拖拽平移 · 单击置 A · Shift+单击置 B · [ / ] 跳变沿 · 点击总线右侧切折线/条形图</span>
+      </div>
+    </section>
+
+    <section class="card wave-stage">
+      <div id="rulerWrap" class="ruler-wrap">
+        <canvas id="ruler" aria-label="采样点标尺"></canvas>
+      </div>
+      <div id="plot" class="wave-plot" tabindex="0" aria-label="数字与模拟波形区域"></div>
+      <div class="scrub-bar">
+        <span class="pill pill-mono" id="scrubStart">0</span>
+        <input type="range" min="0" value="0" id="pos" aria-label="游标位置滑块">
+        <span class="pill pill-mono" id="scrubEnd">0</span>
+      </div>
+    </section>
+  </div>
+  <script nonce="@nonce" src="@js"></script>
+</body>
+</html>

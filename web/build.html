@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src @source; script-src 'nonce-@nonce';">
+  <link rel="stylesheet" href="@base">
+  <link rel="stylesheet" href="@css">
+  <title>Gowin 构建与烧录工作台</title>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar-title">
+        <div class="eyebrow-row">
+          <span class="eyebrow">GOWIN · BUILD & PROGRAM</span>
+          <span class="pill pill-mono" id="devPill">未选工程</span>
+          <span class="pill pill-mono" id="usbPill">检测 USB…</span>
+        </div>
+        <h1>Gowin 构建与烧录工作台</h1>
+        <p class="sub">基于 SUG1220 (gw_sh) 与 programmer_cli：管理工程文件、一键综合布线出 .fs、下载到 SRAM 并直达 GAO 实板采集。</p>
+      </div>
+      <div class="actions">
+        <button type="button" id="stop" class="danger" disabled>停止</button>
+        <button type="button" id="runAll" class="primary" disabled>全流程构建 (run all)</button>
+        <button type="button" id="quickSram" class="primary" disabled>下载 .fs 到 SRAM</button>
+      </div>
+    </header>
+
+    <div id="status" class="status-banner" role="status" aria-live="polite"></div>
+
+    <section class="card fs-banner" id="fsBanner" hidden>
+      <div class="fs-banner-main">
+        <span class="pill" id="fsFreshPill">未构建</span>
+        <div class="fs-banner-text">
+          <strong id="fsName">尚未生成 .fs</strong>
+          <span class="hint" id="fsReason"></span>
+        </div>
+        <div class="actions">
+          <button type="button" id="goGao" class="ghost sm">前往 GAO 采集控制台 →</button>
+        </div>
+      </div>
+      <div id="metricPills" class="pill-row"></div>
+    </section>
+
+    <main class="split-wide-left build-main">
+      <div class="stack">
+        <section class="card stack-inner">
+          <div class="card-head">
+            <h2>1. 工程与文件清单（gw_sh）</h2>
+            <div class="actions">
+              <button type="button" id="createProject" class="ghost sm">+ 新建工程</button>
+              <button type="button" id="exportTcl" class="ghost sm" disabled>导出 project.tcl</button>
+              <button type="button" id="refresh" class="ghost sm">刷新</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="project">Gowin 工程 (.gprj)</label>
+            <div class="pick-row">
+              <input id="project" type="text" readonly placeholder="请选择 .gprj 工程文件，或点右上角新建工程">
+              <button type="button" id="pickProject" class="ghost sm">浏览…</button>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="button" id="runSyn" class="ghost sm" disabled>仅综合 (run syn)</button>
+            <button type="button" id="runPnr" class="ghost sm" disabled>仅布局布线 (run pnr)</button>
+            <button type="button" id="addFiles" class="sm" disabled>+ 添加 .v / .cst / .sdc / .rao</button>
+          </div>
+
+          <div id="fileList" class="file-list">
+            <p class="hint">选择 .gprj 工程后，可在此一键勾选启用/停用 RTL、约束和 .rao 探针文件。</p>
+          </div>
+        </section>
+
+        <section class="card stack-inner">
+          <div class="card-head">
+            <h2>2. 码流下载与烧录（programmer_cli）</h2>
+            <button type="button" id="scanBtn" class="ghost sm">扫描 JTAG 链路</button>
+          </div>
+
+          <div class="field">
+            <label for="fsFile">目标码流文件 (.fs)</label>
+            <div class="pick-row">
+              <input id="fsFile" type="text" readonly placeholder="构建后自动定位 impl/pnr/*.fs，也可手动浏览">
+              <button type="button" id="pickFs" class="ghost sm">浏览…</button>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="device">目标器件型号</label>
+              <select id="device"></select>
+            </div>
+            <div class="field">
+              <label for="location">下载器 location（可空）</label>
+              <input id="location" type="text" inputmode="numeric" spellcheck="false" placeholder="默认自动选择">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>JTAG 下载器类型</label>
+            <div id="cablePills" class="seg-group" role="group" aria-label="下载器类型"></div>
+          </div>
+
+          <div class="field">
+            <label>烧录操作模式（调试默认使用 SRAM，不损耗 Flash）</label>
+            <div id="opPills" class="seg-group" role="group" aria-label="烧录操作"></div>
+          </div>
+
+          <div class="actions">
+            <button type="button" id="programBtn" class="primary" disabled>执行下载 / 操作</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="card">
+          <div class="card-head">
+            <h2>命令预览</h2>
+            <div class="actions">
+              <button type="button" id="copyTcl" class="ghost sm">复制 Tcl</button>
+              <button type="button" id="copyProg" class="ghost sm">复制烧录命令</button>
+            </div>
+          </div>
+          <p class="hint">gw_sh Tcl 脚本：</p>
+          <pre id="tclPreview" class="code preview-sm"></pre>
+          <p class="hint" style="margin-top:10px">programmer_cli 命令：</p>
+          <pre id="progPreview" class="code preview-sm"></pre>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>实时日志</h2>
+            <button type="button" id="clearLog" class="ghost sm">清空</button>
+          </div>
+          <pre id="log" class="code log-code"></pre>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script nonce="@nonce" src="@js"></script>
+</body>
+</html>
